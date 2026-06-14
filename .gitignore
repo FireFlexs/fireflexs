@@ -1,1 +1,9 @@
 .idea
+DESIGN_SYSTEM_GUIDE.md
+.claude/
+physics1_extracted.txt
+physics1_questions.json
+*.pdf
+autotest.js
+phy-1/readme.md
+phy-1/test_plan.md
