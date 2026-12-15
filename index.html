@@ -28,172 +28,184 @@
         <div class="hero-eyebrow">Выберите предмет</div>
         <h1>Готовьтесь к экзаменам<br><span class="gradient-text">эффективно</span></h1>
         <p class="hero-subtitle">
-            Тренажёры с вопросами. Выберите предмет и&nbsp;начните тестирование.
+            Выберите курс и&nbsp;предмет, чтобы начать тестирование.
         </p>
 
-        <!-- QUIZ CARDS -->
-        <div class="quiz-grid" id="quiz-grid">
-            <a href="./discrete-structures/index.html" class="quiz-card" id="card-discrete-structures">
-                <div class="card-icon" aria-hidden="true">∩</div>
-                <div class="card-content">
-                    <div class="card-title">Дискретные структуры</div>
-                    <p class="card-desc">Множества, отношения, логика, графы и комбинаторика</p>
-                </div>
-                <div class="card-meta">
-                    <span class="card-meta-item">📋 225 вопросов</span>
-                    <span class="card-meta-dot"></span>
-                    <span class="card-meta-item">3 блока</span>
-                </div>
-                <div class="card-arrow">
-                    Перейти к тесту
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
-                         stroke-linejoin="round">
-                        <path d="M5 12h14M12 5l7 7-7 7"/>
-                    </svg>
-                </div>
-            </a>
+        <nav class="course-nav" aria-label="Курсы">
+            <a href="#course-1">1 курс</a>
+            <a href="#course-2">2 курс</a>
+        </nav>
 
-            <a href="./rel/index.html" class="quiz-card" id="card-rel">
-                <div class="card-icon">🕌</div>
-                <div class="card-content">
-                    <div class="card-title">Религиоведение</div>
-                    <p class="card-desc">Вопросы по предмету религиоведение</p>
-                </div>
-                <div class="card-meta">
-                    <span class="card-meta-item">📋 211 вопросов</span>
-                    <span class="card-meta-dot"></span>
-                    <span class="card-meta-item">⏱ ~30 мин</span>
-                </div>
-                <div class="card-arrow">
-                    Перейти к тесту
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
-                         stroke-linejoin="round">
-                        <path d="M5 12h14M12 5l7 7-7 7"/>
-                    </svg>
-                </div>
-            </a>
+        <section class="course" id="course-1" aria-labelledby="course-1-title">
+            <h2 class="course-title" id="course-1-title">1 курс</h2>
+            <div class="quiz-grid" id="quiz-grid">
+                <a href="./rel/index.html" class="quiz-card" id="card-rel">
+                    <div class="card-icon">🕌</div>
+                    <div class="card-content">
+                        <div class="card-title">Религиоведение</div>
+                        <p class="card-desc">Вопросы по предмету религиоведение</p>
+                    </div>
+                    <div class="card-meta">
+                        <span class="card-meta-item">📋 211 вопросов</span>
+                        <span class="card-meta-dot"></span>
+                        <span class="card-meta-item">⏱ ~30 мин</span>
+                    </div>
+                    <div class="card-arrow">
+                        Перейти к тесту
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                             stroke-linejoin="round">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                    </div>
+                </a>
 
-            <a href="./quiz_phl_1/index.html" class="quiz-card" id="card-philosophy">
-                <div class="card-icon">📚</div>
-                <div class="card-content">
-                    <div class="card-title">Философия</div>
-                    <p class="card-desc">357 вопросов по курсу философии, разделённых на два блока</p>
-                </div>
-                <div class="card-meta">
-                    <span class="card-meta-item">📋 357 вопросов</span>
-                    <span class="card-meta-dot"></span>
-                    <span class="card-meta-item">⏱ ~90 мин</span>
-                </div>
-                <div class="card-arrow">
-                    Перейти к тесту
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
-                         stroke-linejoin="round">
-                        <path d="M5 12h14M12 5l7 7-7 7"/>
-                    </svg>
-                </div>
-            </a>
+                <a href="./quiz_phl_1/index.html" class="quiz-card" id="card-philosophy">
+                    <div class="card-icon">📚</div>
+                    <div class="card-content">
+                        <div class="card-title">Философия</div>
+                        <p class="card-desc">357 вопросов по курсу философии, разделённых на два блока</p>
+                    </div>
+                    <div class="card-meta">
+                        <span class="card-meta-item">📋 357 вопросов</span>
+                        <span class="card-meta-dot"></span>
+                        <span class="card-meta-item">⏱ ~90 мин</span>
+                    </div>
+                    <div class="card-arrow">
+                        Перейти к тесту
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                             stroke-linejoin="round">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                    </div>
+                </a>
 
-            <a href="./quiz_phl_2/index.html" class="quiz-card" id="card-french">
-                <div class="card-icon">PHL</div>
-                <div class="card-content">
-                    <div class="card-title">Философия</div>
-                    <p class="card-desc">тесты по философии</p>
-                </div>
-                <div class="card-meta">
-                    <span class="card-meta-item">📋 200 вопросов</span>
-                    <span class="card-meta-dot"></span>
-                    <span class="card-meta-item">⏱ ~60 мин</span>
-                </div>
-                <div class="card-arrow">
-                    Перейти к тесту
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
-                         stroke-linejoin="round">
-                        <path d="M5 12h14M12 5l7 7-7 7"/>
-                    </svg>
-                </div>
-            </a>
+                <a href="./quiz_phl_2/index.html" class="quiz-card" id="card-french">
+                    <div class="card-icon">PHL</div>
+                    <div class="card-content">
+                        <div class="card-title">Философия</div>
+                        <p class="card-desc">тесты по философии</p>
+                    </div>
+                    <div class="card-meta">
+                        <span class="card-meta-item">📋 200 вопросов</span>
+                        <span class="card-meta-dot"></span>
+                        <span class="card-meta-item">⏱ ~60 мин</span>
+                    </div>
+                    <div class="card-arrow">
+                        Перейти к тесту
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                             stroke-linejoin="round">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                    </div>
+                </a>
 
-            <!-- <a href="./eng/index.html" class="quiz-card" id="card-english">
-                <div class="card-icon">🇬🇧</div>
-                <div class="card-content">
-                    <div class="card-title">Английский язык</div>
-                    <p class="card-desc">Тесты по английскому языку</p>
-                </div>
-                <div class="card-meta">
-                    <span class="card-meta-item">📋 260+ вопросов</span>
-                    <span class="card-meta-dot"></span>
-                    <span class="card-meta-item">⏱ ~60 мин</span>
-                </div>
-                <div class="card-arrow">
-                    Перейти к тесту
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
-                         stroke-linejoin="round">
-                        <path d="M5 12h14M12 5l7 7-7 7"/>
-                    </svg>
-                </div>
-            </a> -->
+                <!-- <a href="./eng/index.html" class="quiz-card" id="card-english">
+                    <div class="card-icon">🇬🇧</div>
+                    <div class="card-content">
+                        <div class="card-title">Английский язык</div>
+                        <p class="card-desc">Тесты по английскому языку</p>
+                    </div>
+                    <div class="card-meta">
+                        <span class="card-meta-item">📋 260+ вопросов</span>
+                        <span class="card-meta-dot"></span>
+                        <span class="card-meta-item">⏱ ~60 мин</span>
+                    </div>
+                    <div class="card-arrow">
+                        Перейти к тесту
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                             stroke-linejoin="round">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                    </div>
+                </a> -->
 
-            <a href="./dsa/quiz_dsa.html" class="quiz-card" id="card-english">
-                <div class="card-icon">DSA</div>
-                <div class="card-content">
-                    <div class="card-title">DSA</div>
-                    <p class="card-desc">Вопросы по DSA</p>
-                </div>
-                <div class="card-meta">
-                    <span class="card-meta-item">📋 260+ вопросов</span>
-                    <span class="card-meta-dot"></span>
-                    <span class="card-meta-item">⏱ ~60 мин</span>
-                </div>
-                <div class="card-arrow">
-                    Перейти к тесту
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
-                         stroke-linejoin="round">
-                        <path d="M5 12h14M12 5l7 7-7 7"/>
-                    </svg>
-                </div>
-            </a>
+                <a href="./dsa/quiz_dsa.html" class="quiz-card" id="card-english">
+                    <div class="card-icon">DSA</div>
+                    <div class="card-content">
+                        <div class="card-title">DSA</div>
+                        <p class="card-desc">Вопросы по DSA</p>
+                    </div>
+                    <div class="card-meta">
+                        <span class="card-meta-item">📋 260+ вопросов</span>
+                        <span class="card-meta-dot"></span>
+                        <span class="card-meta-item">⏱ ~60 мин</span>
+                    </div>
+                    <div class="card-arrow">
+                        Перейти к тесту
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                             stroke-linejoin="round">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                    </div>
+                </a>
 
 
-            <a href="phy-1/index.html" class="quiz-card" id="card-physics1">
-                <div class="card-icon">⚛️</div>
-                <div class="card-content">
-                    <div class="card-title">Физика 1</div>
-                    <p class="card-desc">452 вопроса по механике, термодинамике и электричеству с формулами</p>
-                </div>
-                <div class="card-meta">
-                    <span class="card-meta-item">📋 452 вопроса</span>
-                    <span class="card-meta-dot"></span>
-                    <span class="card-meta-item">⏱ ~120 мин</span>
-                </div>
-                <div class="card-arrow">
-                    Перейти к тесту
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
-                         stroke-linejoin="round">
-                        <path d="M5 12h14M12 5l7 7-7 7"/>
-                    </svg>
-                </div>
-            </a>
+                <a href="phy-1/index.html" class="quiz-card" id="card-physics1">
+                    <div class="card-icon">⚛️</div>
+                    <div class="card-content">
+                        <div class="card-title">Физика 1</div>
+                        <p class="card-desc">452 вопроса по механике, термодинамике и электричеству с формулами</p>
+                    </div>
+                    <div class="card-meta">
+                        <span class="card-meta-item">📋 452 вопроса</span>
+                        <span class="card-meta-dot"></span>
+                        <span class="card-meta-item">⏱ ~120 мин</span>
+                    </div>
+                    <div class="card-arrow">
+                        Перейти к тесту
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                             stroke-linejoin="round">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                    </div>
+                </a>
 
-            <a href="phy-2/index.html" class="quiz-card" id="card-physics2">
-                <div class="card-icon">💫</div>
-                <div class="card-content">
-                    <div class="card-title">Физика 2</div>
-                    <p class="card-desc">128 вопросов по оптике, квантовой физике и ядерной физике</p>
-                </div>
-                <div class="card-meta">
-                    <span class="card-meta-item">📋 128 вопросов</span>
-                    <span class="card-meta-dot"></span>
-                    <span class="card-meta-item">⏱ ~60 мин</span>
-                </div>
-                <div class="card-arrow">
-                    Перейти к тесту
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
-                         stroke-linejoin="round">
-                        <path d="M5 12h14M12 5l7 7-7 7"/>
-                    </svg>
-                </div>
-            </a>
-        </div>
+                <a href="phy-2/index.html" class="quiz-card" id="card-physics2">
+                    <div class="card-icon">💫</div>
+                    <div class="card-content">
+                        <div class="card-title">Физика 2</div>
+                        <p class="card-desc">128 вопросов по оптике, квантовой физике и ядерной физике</p>
+                    </div>
+                    <div class="card-meta">
+                        <span class="card-meta-item">📋 128 вопросов</span>
+                        <span class="card-meta-dot"></span>
+                        <span class="card-meta-item">⏱ ~60 мин</span>
+                    </div>
+                    <div class="card-arrow">
+                        Перейти к тесту
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                             stroke-linejoin="round">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <section class="course" id="course-2" aria-labelledby="course-2-title">
+            <h2 class="course-title" id="course-2-title">2 курс</h2>
+            <div class="quiz-grid">
+                <a href="./discrete-structures/index.html" class="quiz-card" id="card-discrete-structures">
+                    <div class="card-icon" aria-hidden="true">∩</div>
+                    <div class="card-content">
+                        <div class="card-title">Дискретные структуры</div>
+                        <p class="card-desc">Множества, отношения, логика, графы и комбинаторика</p>
+                    </div>
+                    <div class="card-meta">
+                        <span class="card-meta-item">📋 225 вопросов</span>
+                        <span class="card-meta-dot"></span>
+                        <span class="card-meta-item">3 блока</span>
+                    </div>
+                    <div class="card-arrow">
+                        Перейти к тесту
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                             stroke-linejoin="round">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                    </div>
+                </a>
+            </div>
+        </section>
     </section>
 
 </div>

@@ -189,6 +189,43 @@ body::after {
     margin-bottom: 3.5rem;
 }
 
+.course-nav {
+    display: flex;
+    justify-content: center;
+    gap: .75rem;
+    margin-bottom: 2rem;
+}
+
+.course-nav a {
+    padding: .5rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.course-nav a:hover {
+    color: var(--accent-light);
+    border-color: var(--border-hover);
+}
+
+.course {
+    width: 100%;
+    max-width: 720px;
+    scroll-margin-top: 1rem;
+}
+
+.course + .course {
+    margin-top: 2.5rem;
+}
+
+.course-title {
+    margin: 0 1rem 1rem;
+    text-align: left;
+    font-size: clamp(1.35rem, 3vw, 1.75rem);
+}
+
 /* ── QUIZ CARDS GRID ── */
 .quiz-grid {
     display: grid;
@@ -395,10 +432,17 @@ body::after {
         padding: 3rem 1.25rem 1.5rem;
     }
 
+    .course {
+        max-width: 400px;
+    }
+
     .quiz-grid {
         grid-template-columns: 1fr;
-        max-width: 400px;
-        padding: 0 1.25rem;
+        padding: 0;
+    }
+
+    .course-title {
+        margin-inline: 0;
     }
 
     .quiz-card {
