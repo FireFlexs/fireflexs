@@ -189,41 +189,54 @@ body::after {
     margin-bottom: 3.5rem;
 }
 
-.course-nav {
-    display: flex;
-    justify-content: center;
-    gap: .75rem;
+.course-picker .theme-toggle {
+    display: none;
+}
+
+.course-menu {
+    width: min(100% - 2.5rem, 36rem);
+    margin: auto;
+    padding: 3rem 0 6rem;
+    text-align: center;
+}
+
+.course-menu h1 {
+    font-size: clamp(1.8rem, 5vw, 2.75rem);
     margin-bottom: 2rem;
 }
 
+.course-nav {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 1rem;
+}
+
 .course-nav a {
-    padding: .5rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.5rem;
     border: 1px solid var(--border);
-    border-radius: 999px;
+    border-radius: var(--radius);
     background: var(--surface);
-    font-weight: 600;
+    box-shadow: var(--shadow);
+    font-size: 1.35rem;
+    font-weight: 700;
     text-decoration: none;
+}
+
+.course-nav a::after {
+    content: "";
+    width: .5rem;
+    height: .5rem;
+    border-top: 2px solid var(--accent-light);
+    border-right: 2px solid var(--accent-light);
+    transform: rotate(45deg);
 }
 
 .course-nav a:hover {
     color: var(--accent-light);
     border-color: var(--border-hover);
-}
-
-.course {
-    width: 100%;
-    max-width: 720px;
-    scroll-margin-top: 1rem;
-}
-
-.course + .course {
-    margin-top: 2.5rem;
-}
-
-.course-title {
-    margin: 0 1rem 1rem;
-    text-align: left;
-    font-size: clamp(1.35rem, 3vw, 1.75rem);
 }
 
 /* ── QUIZ CARDS GRID ── */
@@ -432,17 +445,10 @@ body::after {
         padding: 3rem 1.25rem 1.5rem;
     }
 
-    .course {
-        max-width: 400px;
-    }
-
     .quiz-grid {
+        max-width: 400px;
         grid-template-columns: 1fr;
         padding: 0;
-    }
-
-    .course-title {
-        margin-inline: 0;
     }
 
     .quiz-card {
