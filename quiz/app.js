@@ -11,6 +11,7 @@
     started: false,
     locked: false,
     currentOrder: [],
+    count: 30,
     // Exam mode
     examMode: false,
     examTimerSec: 0,
@@ -29,6 +30,15 @@
       .replaceAll('"', '&quot;');
   }
 
+  function setScreen(html) {
+    window.MathJax?.typesetClear?.([el.app]);
+    el.app.innerHTML = html;
+  }
+
+  function renderMath(container) {
+    window.MathJax?.typesetPromise?.([container]).catch(console.error);
+  }
+
   function loadScript(src) {
     return new Promise((resolve, reject) => {
       if (dataStore[src]) return resolve();
@@ -43,7 +53,10 @@
       s.async = false;
       s.dataset.src = src;
       s.onload = resolve;
-      s.onerror = () => reject(new Error(`Не удалось загрузить ${src}`));
+      s.onerror = () => {
+        s.remove();
+        reject(new Error(`Не удалось загрузить ${src}`));
+      };
       document.head.appendChild(s);
     });
   }
@@ -83,8 +96,8 @@
   // ══════════════════════════════════════════
   //  HOME SCREEN
   // ══════════════════════════════════════════
-  function renderHome() {
-    el.app.innerHTML = `
+  function renderHome(error = '') {
+    setScreen(`
       <section class="hero card">
         <div class="hero__top">
           <div>
@@ -127,13 +140,13 @@
         <div class="launch-row">
           <label class="field">
             <span class="field__label">Количество вопросов</span>
-            <input id="countInput" type="number" min="1" max="${manifest.total || 100}" value="30" inputmode="numeric">
+            <input id="countInput" type="number" min="1" max="${manifest.modes[state.mode]?.count || 100}" value="${state.count}" inputmode="numeric">
           </label>
 
           <button class="primary-btn" id="startBtn" type="button">Начать тест</button>
         </div>
 
-        <div class="exam-section">
+        ${manifest.showExam !== false ? `<div class="exam-section">
           <div class="exam-divider">
             <span>или</span>
           </div>
@@ -144,36 +157,47 @@
               <span class="exam-btn__meta">25 вопросов · 60 минут · все темы</span>
             </span>
           </button>
-        </div>
+        </div>` : ''}
 
         <p class="muted">После старта вопросы идут случайно. Можно завершить тест досрочно в любой момент.</p>
+        ${error ? `<p role="alert">${escapeHtml(error)}</p>` : ''}
       </section>
-    `;
+    `);
 
-    document.querySelectorAll('.mode-card').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.mode === state.mode);
+    const modes = el.app.querySelectorAll('.mode-card');
+    function updateMode() {
+      modes.forEach(btn => {
+        const active = btn.dataset.mode === state.mode;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+      const input = $('countInput');
+      input.max = manifest.modes[state.mode]?.count || 100;
+      if (input.valueAsNumber > Number(input.max)) input.value = input.max;
+    }
+    updateMode();
+    modes.forEach(btn => {
       btn.addEventListener('click', () => {
         state.mode = btn.dataset.mode;
-        document.querySelectorAll('.mode-card').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
+        updateMode();
       });
     });
 
     $('startBtn').onclick = startQuiz;
-    $('examBtn').onclick = startExam;
+    if ($('examBtn')) $('examBtn').onclick = startExam;
   }
 
   // ══════════════════════════════════════════
   //  LOADING
   // ══════════════════════════════════════════
   function renderLoading(text = 'Загрузка вопросов…') {
-    el.app.innerHTML = `
+    setScreen(`
       <section class="card center">
         <div class="spinner"></div>
         <h2>${escapeHtml(text)}</h2>
         <p class="muted">Подождите немного, идет подготовка теста.</p>
       </section>
-    `;
+    `);
   }
 
   // ══════════════════════════════════════════
@@ -193,7 +217,7 @@
       </div>
     ` : '';
 
-    el.app.innerHTML = `
+    setScreen(`
       <section class="card">
         <div class="quiz-top">
           <div>
@@ -208,9 +232,9 @@
             <div class="progress-bar__fill" style="width:${progress}%"></div>
           </div>
           <div class="progress-meta">
-            <span>Отвечено: ${answered}</span>
+            <span id="answeredCount">Отвечено: ${answered}</span>
             ${timerHtml}
-            <span>Верно: ${correct}</span>
+            <span id="correctCount">Верно: ${correct}</span>
           </div>
         </div>
 
@@ -231,7 +255,7 @@
           <button class="primary-btn" id="nextBtn" type="button" hidden>Следующий вопрос</button>
         </div>
       </section>
-    `;
+    `);
 
     $('backHomeBtn').onclick = () => {
       if (confirm('Вернуться на главную? Текущий прогресс будет сброшен.')) {
@@ -256,6 +280,7 @@
     } else {
       state.locked = false;
     }
+    renderMath(el.app);
   }
 
   function getTimerClass() {
@@ -287,6 +312,7 @@
       const correctOpt = state.currentOrder[q.shuffledAnswerIndex];
       feedback.innerHTML = `<strong>Неверно.</strong> Правильный ответ: <b>${correctOpt.letter}</b> — ${escapeHtml(correctOpt.text)}`;
     }
+    if (q.explanation) feedback.insertAdjacentHTML('beforeend', `<p>${escapeHtml(q.explanation)}</p>`);
 
     nextBtn.hidden = false;
     if (state.index === state.quiz.length - 1) {
@@ -307,6 +333,11 @@
     q.userSelected = chosen.originalIndex;
 
     applyAnswerVisuals(idx);
+    const { answered, correct } = computeResults();
+    $('answeredCount').textContent = `Отвечено: ${answered}`;
+    $('correctCount').textContent = `Верно: ${correct}`;
+    renderMath($('feedback'));
+    $('nextBtn').focus();
   }
 
   // ══════════════════════════════════════════
@@ -372,11 +403,12 @@
         question: q.question,
         correctLetter: q.options[q.answerIndex].letter || letterFromIndex(q.answerIndex),
         correctText: q.options[q.answerIndex].text,
+        explanation: q.explanation,
         chosenLetter: q.options[q.userSelected].letter || letterFromIndex(q.userSelected),
         chosenText: q.options[q.userSelected].text,
       }));
 
-    el.app.innerHTML = `
+    setScreen(`
       <section class="card result-card">
         <p class="eyebrow">${state.examMode ? '🎓 Экзамен · ' : ''}Результат</p>
         <h2>${correct} из ${total}</h2>
@@ -414,13 +446,14 @@
                   </div>
                   <p>${escapeHtml(m.question)}</p>
                   <p class="mistake__answer"><b>Правильно:</b> ${m.correctLetter} — ${escapeHtml(m.correctText)}</p>
+                  ${m.explanation ? `<p>${escapeHtml(m.explanation)}</p>` : ''}
                 </article>
               `).join('')}
             </div>
             ${mistakes.length > 25 ? `<p class="muted">Показаны первые 25 ошибок.</p>` : ''}
           </div>
         ` : `
-          <div class="success-note">Отличный результат — ошибок нет.</div>
+          ${answered === total ? '<div class="success-note">Отличный результат — ошибок нет.</div>' : ''}
         `}
 
         <div class="actions-row">
@@ -428,7 +461,8 @@
           <button class="ghost-btn" id="homeFromResultBtn" type="button">На главную</button>
         </div>
       </section>
-    `;
+    `);
+    renderMath(el.app);
 
     $('restartBtn').onclick = restartQuiz;
     $('homeFromResultBtn').onclick = () => {
@@ -521,20 +555,23 @@
   // ══════════════════════════════════════════
   async function startQuiz() {
     state.examMode = false;
-    const countInput = $('countInput');
-    let count = parseInt(countInput?.value || '30', 10);
-    if (!Number.isFinite(count) || count < 1) count = 30;
+    const count = $('countInput')?.valueAsNumber ?? state.count;
+    state.count = Number.isInteger(count) && count > 0 ? count : 30;
 
     renderLoading();
 
-    const pool = await loadMode(state.mode);
+    let pool;
+    try {
+      pool = await loadMode(state.mode);
+      if (!pool.length) throw new Error('Нет доступных вопросов');
+    } catch {
+      renderHome('Не удалось загрузить вопросы. Попробуйте начать тест ещё раз.');
+      return;
+    }
     state.pool = pool;
 
-    const max = pool.length;
-    count = Math.min(count, max);
-    if (countInput) countInput.value = String(count);
-
-    state.quiz = sample(pool, count).map(q => ({
+    state.count = Math.min(state.count, pool.length);
+    state.quiz = sample(pool, state.count).map(q => ({
       ...q,
       userSelected: undefined,
     }));
