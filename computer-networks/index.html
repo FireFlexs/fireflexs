@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Компьютерные сети — тесты</title>
+  <meta name="description" content="347 вопросов по компьютерным сетям для подготовки к экзамену">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../quiz/style.css">
+  <link rel="stylesheet" href="../design-system.css">
+  <style>
+    .catalog-link {
+      color: var(--text-secondary);
+      text-underline-offset: .2em;
+    }
+    .catalog-nav {
+      width: min(780px, calc(100% - 32px));
+      margin: 20px auto 0;
+    }
+    .quiz-top > div, .option-btn__text {
+      min-width: 0;
+    }
+    .quiz-question, .option-btn__text, .feedback, .mistake p {
+      overflow-wrap: anywhere;
+      overflow-x: auto;
+    }
+    .hero .stats-grid {
+      display: none;
+    }
+    .hero .mode-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+  </style>
+  <script src="../theme.js" defer></script>
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$']] }
+    };
+  </script>
+  <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <script src="data/manifest.js" defer></script>
+  <script src="../quiz/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <nav class="catalog-nav" aria-label="Каталог тестов">
+      <a class="catalog-link" href="../course-2.html">← Предметы 2 курса</a>
+    </nav>
+    <div id="app" aria-live="polite"></div>
+    <noscript>Для прохождения теста включите JavaScript.</noscript>
+  </main>
+</body>
+</html>
