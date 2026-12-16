@@ -1,11 +1,11 @@
 window.QUIZ_MANIFEST = {
   "title": "Компьютерные сети",
-  "total": 347,
+  "total": 349,
   "showExam": false,
   "modes": {
     "all": {
       "label": "Все вопросы",
-      "count": 347,
+      "count": 349,
       "chunks": [
         "data/set1.js",
         "data/set2.js",
@@ -28,7 +28,7 @@ window.QUIZ_MANIFEST = {
     },
     "set3": {
       "label": "Блок 3",
-      "count": 115,
+      "count": 117,
       "chunks": [
         "data/set3.js"
       ]
