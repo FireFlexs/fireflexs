@@ -754,3 +754,37 @@ input {
   .question-nav select { grid-column: 1 / -1; grid-row: 1; font-size: 16px; }
   .question-nav button { font-size: 14px; padding-inline: 4px; overflow-wrap: anywhere; }
 }
+
+/* Second-year quiz tools */
+[data-quiz-subject] .question-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.quiz-grid, .course-history {
+  margin-top: 16px; padding: 12px 14px; border: 1px solid var(--line, #64748b); border-radius: 12px;
+  min-width: 0;
+}
+.quiz-grid summary, .course-history summary { cursor: pointer; font-weight: 700; }
+.quiz-grid + #backHomeBtn { display: block; margin: 14px auto 0; }
+.quiz-grid-legend { margin: 10px 0; font-size: .875rem; line-height: 1.45; }
+.quiz-number-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 7px; max-height: min(48vh, 370px); overflow-y: auto; padding: 4px;
+}
+.quiz-number {
+  position: relative; min-width: 0; min-height: 44px; cursor: pointer;
+  border: 1px solid #64748b; border-radius: 8px; color: var(--text);
+  background: var(--bg); font: inherit; font-size: .875rem;
+}
+.quiz-number-mark { position: absolute; top: 1px; right: 3px; font-size: .7rem; line-height: 1; }
+.quiz-number[data-status="right"] { background: #174332; color: #e1ffed; border-color: #38b987; }
+.quiz-number[data-status="wrong"] { background: #482831; color: #ffe4ea; border-color: #eb8798; }
+.quiz-number[data-status="answered"] { background: #263e63; color: #e6f0ff; border-color: #90baff; }
+.quiz-number[data-status="skipped"] { border-style: dashed; border-color: #d5a85c; }
+.quiz-number[aria-current="step"] { outline: 2px solid #ad91ff; outline-offset: 1px; font-weight: 700; }
+.quiz-number:focus-visible, .quiz-grid summary:focus-visible, .course-history summary:focus-visible {
+  outline: 2px solid #7fd5ff; outline-offset: 2px;
+}
+[data-quiz-subject] .option-btn.exam-selected {
+  background: #263e63; color: #e6f0ff; border-color: #90baff; box-shadow: inset 0 0 0 1px #90baff;
+}
+.attempt-list { max-height: 340px; overflow-y: auto; margin: 8px 0 0; padding: 0; list-style: none; }
+.attempt-list li { padding: 8px 0; border-top: 1px solid var(--line, #64748b); overflow-wrap: anywhere; }
+.attempt-list li span { display: block; font-size: .875rem; }

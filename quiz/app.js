@@ -2,7 +2,14 @@
   const manifest = window.QUIZ_MANIFEST || { title: 'Тесты', total: 0, modes: {} };
   const dataStore = window.QUIZ_DATA = window.QUIZ_DATA || {};
 
+  const subject = document.documentElement.dataset.quizSubject;
+  const secondYear = Boolean(subject);
+  const historyKey = 'fireflexs.quiz.history.v1.' + subject;
+  const blindExam = () => secondYear && state.examMode;
+
   const state = {
+    gridOpen: false,
+    examStartedAt: 0,
     mode: 'all',
     pool: [],
     quiz: [],
@@ -100,6 +107,95 @@
     return `${m}:${s}`;
   }
 
+  function historyRead() {
+    try {
+      const raw = localStorage.getItem(historyKey);
+      const data = raw ? JSON.parse(raw) : {};
+      return {
+        available: true,
+        recent: Array.isArray(data?.recent) ? data.recent : [],
+        covered: Array.isArray(data?.covered) ? data.covered.filter(Number.isSafeInteger) : [],
+        attempts: Number.isSafeInteger(data?.attempts) && data.attempts >= 0 ? data.attempts : 0
+      };
+    } catch {
+      return { available: false, recent: [], covered: [], attempts: 0 };
+    }
+  }
+
+  function saveAttempt({ answered, correct, skipped, total }) {
+    if (!secondYear) return false;
+    const data = historyRead();
+    if (!data.available) return false;
+    const covered = new Set(data.covered);
+    for (const q of state.quiz) {
+      if (q.userSelected !== undefined && Number.isSafeInteger(q.number)) covered.add(q.number);
+    }
+    const entry = { date: Date.now(), exam: state.examMode, answered, correct, skipped, total,
+      pool: manifest.modes[state.mode]?.label || '', seconds: state.examMode ? state.examTimerSec : null };
+    try {
+      localStorage.setItem(historyKey, JSON.stringify({
+        attempts: data.attempts + 1, covered: [...covered], recent: [entry, ...data.recent].slice(0, 100)
+      }));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function historyMarkup() {
+    const { available, recent, covered, attempts } = historyRead();
+    const items = recent.filter(a => a && Number.isFinite(a.date) &&
+      Number.isSafeInteger(a.correct) && Number.isSafeInteger(a.total) &&
+      Number.isSafeInteger(a.skipped) && Math.abs(a.date) <= 8640000000000000);
+    return `<details class="course-history">
+      <summary>История попыток</summary>
+      <p class="muted">История этого предмета хранится только в текущем браузере, без регистрации.</p>
+      ${!available ? '<p>Хранилище браузера недоступно. Тесты работают без сохранения истории.</p>' : `
+        <p>Попыток: <strong>${attempts}</strong> · Вопросов с ответом: <strong>${covered.length} из ${manifest.total}</strong></p>
+        ${items.length ? `<p class="muted">Последние ${items.length} из ${attempts} попыток</p><ol class="attempt-list">
+          ${items.map(a => `<li><strong>${a.exam ? 'Экзамен' : 'Тренировка'} · ${a.correct} из ${a.total}</strong>
+            <span>${escapeHtml(new Date(a.date).toLocaleString('ru-RU'))} · ${escapeHtml(a.pool || 'Все вопросы')} · Без ответа: ${a.skipped}${Number.isSafeInteger(a.seconds) ? ' · ' + formatTime(a.seconds) : ''}</span></li>`).join('')}
+        </ol>` : '<p>Завершённые попытки появятся здесь.</p>'}
+      `}
+    </details>`;
+  }
+
+  function gridStatus(q, i) {
+    const selected = q.userSelected !== undefined;
+    const status = selected ?
+      (blindExam() ? ['answered', '✓', 'отвечен'] :
+        q.userSelected === q.answerIndex ? ['right', '✓', 'верно'] : ['wrong', '×', 'неверно']) :
+      q.visited && i !== state.index ? ['skipped', '–', 'пропущен'] : ['empty', '', 'без ответа'];
+    const [name, mark, label] = status;
+    return { name, mark, label: `Вопрос ${i + 1}: ${label}` };
+  }
+
+  function questionGrid() {
+    return `<details class="quiz-grid" id="quizGrid" ${state.gridOpen ? 'open' : ''}>
+      <summary>Номера вопросов</summary>
+      <p class="quiz-grid-legend" id="gridLegend">${blindExam() ?
+        '✓ Отвечен · – Пропущен · Без значка: без ответа' :
+        '✓ Верно · × Неверно · – Пропущен · Без значка: без ответа'}. Текущий вопрос обведён рамкой.</p>
+      <div class="quiz-number-grid" aria-label="Переход к вопросу" aria-describedby="gridLegend">
+      ${state.quiz.map((q, i) => {
+        const { name, mark, label } = gridStatus(q, i);
+        return `<button type="button" class="quiz-number" data-question="${i}" data-status="${name}" aria-label="${label}" ${i === state.index ? 'aria-current="step"' : ''}>
+          ${i + 1}<span class="quiz-number-mark" aria-hidden="true">${mark}</span>
+        </button>`;
+      }).join('')}
+      </div>
+    </details>`;
+  }
+
+  function paintExamChoice() {
+    const q = state.quiz[state.index];
+    el.app.querySelectorAll('.option-btn').forEach((btn, i) => {
+      const selected = q.userSelected === state.currentOrder[i].originalIndex;
+      btn.classList.toggle('exam-selected', selected);
+      btn.setAttribute('aria-pressed', String(selected));
+    });
+  }
+
   // ══════════════════════════════════════════
   //  HOME SCREEN
   // ══════════════════════════════════════════
@@ -153,7 +249,7 @@
           <button class="primary-btn" id="startBtn" type="button">Начать тест</button>
         </div>
 
-        ${manifest.showExam !== false ? `<div class="exam-section">
+        ${(secondYear || manifest.showExam !== false) ? `<div class="exam-section">
           <div class="exam-divider">
             <span>или</span>
           </div>
@@ -161,12 +257,13 @@
             <span class="exam-btn__icon">🎓</span>
             <span class="exam-btn__content">
               <span class="exam-btn__title">Режим экзамена</span>
-              <span class="exam-btn__meta">25 вопросов · 60 минут · все темы</span>
+              <span class="exam-btn__meta">25 вопросов · 60 минут · все темы${secondYear ? ' · ответы можно менять до сдачи' : ''}</span>
             </span>
           </button>
         </div>` : ''}
 
         <p class="muted">После старта вопросы идут случайно. Можно завершить тест досрочно в любой момент.</p>
+        ${secondYear ? historyMarkup() : ''}
         ${error ? `<p role="alert">${escapeHtml(error)}</p>` : ''}
       </section>
     `);
@@ -241,7 +338,7 @@
           <div class="progress-meta">
             <span id="answeredCount">Отвечено: ${answered}</span>
             ${timerHtml}
-            <span id="correctCount">Верно: ${correct}</span>
+            ${blindExam() ? '' : `<span id="correctCount">Верно: ${correct}</span>`}
           </div>
         </div>
 
@@ -261,11 +358,12 @@
 
         <nav class="question-nav" aria-label="Переход между вопросами">
           <button class="ghost-btn" id="prevBtn" type="button" ${state.index === 0 ? 'disabled' : ''}>← Назад</button>
-          <select id="questionJump" aria-label="Перейти к вопросу">
+          ${secondYear ? '' : `<select id="questionJump" aria-label="Перейти к вопросу">
             ${state.quiz.map((item, i) => `<option value="${i}" ${i === state.index ? 'selected' : ''}>${questionLabel(item, i)}</option>`).join('')}
-          </select>
+          </select>`}
           <button class="primary-btn" id="nextBtn" type="button">Вперёд →</button>
         </nav>
+        ${secondYear ? questionGrid() : ''}
         <button class="ghost-btn" id="backHomeBtn" type="button">На главную</button>
       </section>
     `);
@@ -278,7 +376,19 @@
     };
 
     $('endEarlyBtn').onclick = requestFinish;
-    $('questionJump').onchange = event => goToQuestion(Number(event.target.value));
+    const jump = $('questionJump');
+    if (jump) jump.onchange = event => goToQuestion(Number(event.target.value));
+    const grid = $('quizGrid');
+    if (grid) {
+      grid.ontoggle = () => { if (grid.isConnected) state.gridOpen = grid.open; };
+      grid.onclick = event => {
+        const btn = event.target.closest('button[data-question]');
+        if (btn) {
+          state.gridOpen = grid.open;
+          goToQuestion(Number(btn.dataset.question));
+        }
+      };
+    }
     updateNavigation();
     $('nextBtn').onclick = nextQuestion;
     $('prevBtn').onclick = prevQuestion;
@@ -288,7 +398,10 @@
     });
 
     // Если мы вернулись к уже отвеченному вопросу - восстанавливаем его состояние
-    if (q.userSelected !== undefined) {
+    if (blindExam()) {
+      state.locked = false;
+      paintExamChoice();
+    } else if (q.userSelected !== undefined) {
       state.locked = true;
       const chosenIdx = state.currentOrder.findIndex(o => o.originalIndex === q.userSelected);
       applyAnswerVisuals(chosenIdx);
@@ -331,8 +444,13 @@
   }
 
   function chooseAnswer(idx) {
-    if (state.locked) return;
-    state.locked = true;
+    if (!state.started || (state.locked && !blindExam())) return;
+    if (blindExam()) {
+      syncExamClock();
+      if (state.examTimerSec >= state.examTimeLimit) return finishQuiz();
+    }
+    if (!state.currentOrder[idx]) return;
+    state.locked = !blindExam();
 
     const q = state.quiz[state.index];
     const chosen = state.currentOrder[idx];
@@ -340,14 +458,17 @@
     // Сохраняем оригинальный индекс для истории
     q.userSelected = chosen.originalIndex;
 
-    applyAnswerVisuals(idx);
+    if (blindExam()) paintExamChoice();
+    else applyAnswerVisuals(idx);
     const { answered, correct } = computeResults();
     $('answeredCount').textContent = `Отвечено: ${answered}`;
-    $('correctCount').textContent = `Верно: ${correct}`;
+    if ($('correctCount')) $('correctCount').textContent = `Верно: ${correct}`;
     updateNavigation();
     el.app.querySelector('.progress-bar__fill').style.width = (100 * answered / state.quiz.length) + '%';
-    renderMath($('feedback'));
-    $('nextBtn').focus();
+    if (!blindExam()) {
+      renderMath($('feedback'));
+      $('nextBtn').focus();
+    }
   }
 
   // ══════════════════════════════════════════
@@ -364,7 +485,15 @@
   }
 
   function updateNavigation() {
-    $('questionJump').options[state.index].textContent = questionLabel(state.quiz[state.index], state.index);
+    const jump = $('questionJump');
+    if (jump) jump.options[state.index].textContent = questionLabel(state.quiz[state.index], state.index);
+    const current = $('quizGrid')?.querySelector('[aria-current="step"]');
+    if (current) {
+      const { name, mark, label } = gridStatus(state.quiz[state.index], state.index);
+      current.dataset.status = name;
+      current.setAttribute('aria-label', label);
+      current.querySelector('.quiz-number-mark').textContent = mark;
+    }
     if (state.index === state.quiz.length - 1) {
       $('nextBtn').textContent = firstSkipped() >= 0 ? 'К пропущенным' : 'Результат';
     }
@@ -422,23 +551,27 @@
   }
 
   function finishQuiz() {
+    if (!state.started) return;
+    state.started = false;
+    if (blindExam()) syncExamClock();
     stopExamTimer();
     const { answered, correct, skipped, total } = computeResults();
+    const saved = saveAttempt({ answered, correct, skipped, total });
     const percent = total ? Math.round((correct / total) * 100) : 0;
     const timeUsed = state.examMode ? formatTime(state.examTimerSec) : null;
     const timeExpired = state.examMode && state.examTimerSec >= state.examTimeLimit;
 
     const mistakes = state.quiz
-      .filter(q => q.userSelected !== undefined && q.userSelected !== q.answerIndex)
+      .filter(q => q.userSelected !== q.answerIndex && (blindExam() || q.userSelected !== undefined))
       .map(q => ({
         number: q.number || (state.quiz.indexOf(q) + 1),
         question: q.question,
-        image: q.image, correctImage: q.options[q.answerIndex].image, chosenImage: q.options[q.userSelected].image,
+        image: q.image, correctImage: q.options[q.answerIndex].image, chosenImage: q.options[q.userSelected]?.image,
         correctLetter: q.options[q.answerIndex].letter || letterFromIndex(q.answerIndex),
         correctText: q.options[q.answerIndex].text,
         explanation: q.explanation,
-        chosenLetter: q.options[q.userSelected].letter || letterFromIndex(q.userSelected),
-        chosenText: q.options[q.userSelected].text,
+        chosenLetter: q.userSelected === undefined ? 'Без ответа' : q.options[q.userSelected].letter || letterFromIndex(q.userSelected),
+        chosenText: q.options[q.userSelected]?.text,
       }));
 
     setScreen(`
@@ -469,9 +602,9 @@
 
         ${mistakes.length ? `
           <div class="mistakes">
-            <h3>Ошибки</h3>
+            <h3>${blindExam() ? 'Ошибки и пропуски' : 'Ошибки'}</h3>
             <div class="mistakes-list">
-              ${mistakes.slice(0, 25).map(m => `
+              ${(blindExam() ? mistakes : mistakes.slice(0, 25)).map(m => `
                 <article class="mistake">
                   <div class="mistake__head">
                     <strong>Вопрос ${m.number}</strong>
@@ -486,12 +619,13 @@
                 </article>
               `).join('')}
             </div>
-            ${mistakes.length > 25 ? `<p class="muted">Показаны первые 25 ошибок.</p>` : ''}
+            ${!blindExam() && mistakes.length > 25 ? `<p class="muted">Показаны первые 25 ошибок.</p>` : ''}
           </div>
         ` : `
           ${answered === total ? '<div class="success-note">Отличный результат — ошибок нет.</div>' : ''}
         `}
 
+        ${secondYear && !saved ? '<p class="muted">Результат не удалось сохранить в истории браузера.</p>' : ''}
         <div class="actions-row">
           <button class="primary-btn" id="restartBtn" type="button">Пройти заново</button>
           <button class="ghost-btn" id="homeFromResultBtn" type="button">На главную</button>
@@ -510,6 +644,7 @@
   function resetState() {
     stopExamTimer();
     state.started = false;
+    state.gridOpen = false;
     state.quiz = [];
     state.index = 0;
     state.score = 0;
@@ -520,6 +655,7 @@
 
   function restartQuiz() {
     const wasExam = state.examMode;
+    state.gridOpen = false;
     state.started = false;
     state.quiz = [];
     state.index = 0;
@@ -537,11 +673,18 @@
   // ══════════════════════════════════════════
   //  EXAM MODE
   // ══════════════════════════════════════════
+  function syncExamClock() {
+    state.examTimerSec = Math.min(state.examTimeLimit,
+      Math.max(state.examTimerSec, Math.floor((Date.now() - state.examStartedAt) / 1000)));
+  }
+
   function startExamTimer() {
     stopExamTimer();
     state.examTimerSec = 0;
+    state.examStartedAt = Date.now();
     state.examTimerInterval = setInterval(() => {
-      state.examTimerSec++;
+      if (blindExam()) syncExamClock();
+      else state.examTimerSec++;
       const timerEl = $('examTimerVal');
       const timerWrap = $('examTimer');
       if (timerEl) {
@@ -570,7 +713,15 @@
     state.mode = 'all';
     renderLoading('Подготовка экзамена…');
 
-    const pool = await loadMode('all');
+    let pool;
+    try {
+      pool = await loadMode('all');
+      if (!pool.length) throw new Error('Нет доступных вопросов');
+    } catch {
+      resetState();
+      renderHome('Не удалось загрузить экзамен. Попробуйте ещё раз.');
+      return;
+    }
     state.pool = pool;
 
     const count = Math.min(25, pool.length);
