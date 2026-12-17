@@ -30,6 +30,13 @@
       .replaceAll('"', '&quot;');
   }
 
+  function figure(src, label) {
+    if (!src || !/^data:image\/webp;base64,[a-zA-Z0-9+/=]+$/.test(src)) return '';
+    return `<button type="button" class="figure" aria-label="Увеличить — ${escapeHtml(label)}">
+      <img src="${src}" alt="${escapeHtml(label)}"><span aria-hidden="true">⤢</span>
+    </button>`;
+  }
+
   function setScreen(html) {
     window.MathJax?.typesetClear?.([el.app]);
     el.app.innerHTML = html;
@@ -238,12 +245,15 @@
           </div>
         </div>
 
+        ${figure(q.image, 'Схема к вопросу ' + q.number)}
         <div class="options-grid" id="optionsGrid">
           ${state.currentOrder.map((opt, idx) => `
+            ${opt.image ? '<div class="picture-option">' : ''}
             <button class="option-btn" data-idx="${idx}" type="button">
               <span class="option-btn__letter">${opt.letter}</span>
-              <span class="option-btn__text">${escapeHtml(opt.text)}</span>
-            </button>
+              <span class="option-btn__text">${opt.image ? 'Выбрать ' + opt.letter : escapeHtml(opt.text)}</span>
+            </button> 
+            ${opt.image ? figure(opt.image, 'Вариант ' + opt.letter) + '</div>' : ''}
           `).join('')}
         </div>
 
@@ -310,7 +320,7 @@
       feedback.innerHTML = `<strong>Верно.</strong> ${escapeHtml(chosen.text)}`;
     } else {
       const correctOpt = state.currentOrder[q.shuffledAnswerIndex];
-      feedback.innerHTML = `<strong>Неверно.</strong> Правильный ответ: <b>${correctOpt.letter}</b> — ${escapeHtml(correctOpt.text)}`;
+      feedback.innerHTML = `<strong>Неверно.</strong> Правильный ответ: <b>${correctOpt.letter}</b>${correctOpt.text ? ' — ' + escapeHtml(correctOpt.text) : ''}`;
     }
     if (q.explanation) feedback.insertAdjacentHTML('beforeend', `<p>${escapeHtml(q.explanation)}</p>`);
 
@@ -401,6 +411,7 @@
       .map(q => ({
         number: q.number || (state.quiz.indexOf(q) + 1),
         question: q.question,
+        image: q.image, correctImage: q.options[q.answerIndex].image, chosenImage: q.options[q.userSelected].image,
         correctLetter: q.options[q.answerIndex].letter || letterFromIndex(q.answerIndex),
         correctText: q.options[q.answerIndex].text,
         explanation: q.explanation,
@@ -445,7 +456,10 @@
                     <span>${m.chosenLetter} → ${m.correctLetter}</span>
                   </div>
                   <p>${escapeHtml(m.question)}</p>
-                  <p class="mistake__answer"><b>Правильно:</b> ${m.correctLetter} — ${escapeHtml(m.correctText)}</p>
+                  ${figure(m.image, 'Схема к вопросу ' + m.number)}
+                  ${m.chosenImage ? '<p>Ваш ответ ' + m.chosenLetter + '</p>' + figure(m.chosenImage, 'Ваш ответ') : ''}
+                  <p class="mistake__answer"><b>Правильно:</b> ${m.correctLetter}${m.correctText ? ' — ' + escapeHtml(m.correctText) : ''}</p>
+                  ${figure(m.correctImage, 'Правильный ответ')}
                   ${m.explanation ? `<p>${escapeHtml(m.explanation)}</p>` : ''}
                 </article>
               `).join('')}

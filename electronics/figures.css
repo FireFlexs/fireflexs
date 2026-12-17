@@ -1,0 +1,38 @@
+.figure {
+  position:relative;display:grid;place-items:center;width:100%;padding:16px 38px;
+  background:white;border:1px solid #cfd7e6;border-radius:16px;cursor:zoom-in;
+}
+.figure img {display:block;max-width:100%;width:auto;max-height:clamp(160px,30vh,310px);object-fit:contain}
+.figure span {position:absolute;top:5px;right:5px;font:22px/30px sans-serif;color:#344377;background:#eef2ff;border-radius:9px;width:30px}
+.figure:hover {border-color:#6974ed}
+.options-grid:has(.picture-option) {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.picture-option {display:flex;flex-direction:column-reverse;min-width:0;border:1px solid var(--border);border-radius:15px;overflow:hidden}
+.picture-option .figure {border:0;border-radius:0;flex:1;padding:14px 18px;min-height:122px}
+.picture-option .figure img {height:90px;width:100%}
+.picture-option .figure span {top:2px;right:2px;font-size:17px;line-height:22px;width:22px}
+.picture-option .option-btn {border-radius:0;align-items:center;padding:10px;gap:8px;font-size:.9rem}
+.picture-option:has(.correct) {outline:3px solid #22af83}
+.picture-option:has(.wrong) {outline:3px solid #ed6262}
+.picture-option button:focus-visible {outline-offset:-3px}
+.mistake .figure {margin:8px 0}
+.viewer {border:0;border-radius:18px;padding:0;width:min(94vw,920px);background:white;color:#19223b}
+.viewer::backdrop {background:#09112acd;backdrop-filter:blur(5px)}
+.viewer header {display:flex;align-items:center;gap:6px;padding:10px 12px;background:#eff3fb}
+.viewer strong {flex:1;font-size:.9rem}
+.viewer button {width:42px;height:42px;font-size:24px;border:none;border-radius:10px;background:white;color:#223568;cursor:pointer}
+.viewer button:disabled {opacity:.35}
+.viewer div {max-height:75dvh;overflow:auto;padding:14px}
+.viewer img {display:block;max-width:none;object-fit:contain}
+body:has(.viewer[open]) {overflow:hidden}
+#optionsGrid {grid-template-columns:minmax(0,1fr)}
+#optionsGrid:has(.picture-option) {grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:520px){
+  .picture-option .option-btn {display:flex;justify-content:center;font-size:14px;padding:10px 4px}
+  .picture-option .option-btn__letter {display:none}
+  .picture-option .figure {padding:22px 6px 8px;min-height:100px}
+  .picture-option .figure img {height:76px}
+  .figure {padding:18px 12px}
+  .figure span {font-size:16px;line-height:22px;width:22px}
+  .mode-card {padding:12px 8px;min-width:0}
+  .mode-card__title {font-size:.95rem}
+}
