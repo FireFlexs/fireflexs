@@ -770,3 +770,40 @@ input {
 .history-list {max-height:300px;overflow:auto}
 .history-list div {display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;border-bottom:1px solid var(--border);padding:12px 0;font-size:.88rem}
 @media(max-width:520px){.question-nav #questionJump{grid-column:1/-1;grid-row:1}.progress-meta{flex-wrap:wrap}}
+
+main .catalog-nav {display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.catalog-nav .theme-toggle {position:static;flex:none}
+main #app {padding-top:14px}
+#app .quiz-top {align-items:flex-start}
+#endEarlyBtn {flex:none}
+#app .question-nav ~ #backHomeBtn {display:block;margin:16px auto 0}
+#app .mode-card {min-width:0;overflow-wrap:anywhere}
+#app .mode-card__meta,#app .exam-btn__meta,#app .progress-meta {color:var(--text-muted)}
+#app .options-grid:not(:has(.picture-option)),#app .mistakes-list {grid-template-columns:minmax(0,1fr)}
+#app .option-btn {grid-template-columns:auto minmax(0,1fr);min-width:0}
+#app .mistake,#app .feedback,#app .mistakes {min-width:0;max-width:100%;overflow-wrap:anywhere}
+#app mjx-container {max-width:100%;overflow-x:auto;overflow-y:hidden;padding-block:4px;vertical-align:middle}
+#app .quiz-question:focus {outline:none}
+#app .option-btn[aria-pressed=true] {border-color:var(--accent)!important;background:color-mix(in srgb,var(--accent) 16%,var(--surface-strong))!important}
+#app #countInput {font-size:16px}
+@media(max-width:760px){
+  #app .quiz-top {gap:10px}
+  #app .quiz-top>div {width:100%}
+  #app .hero .stats-grid {display:none}
+  #app .hero .mode-grid {grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}
+  #app .mode-card {padding:12px 10px}
+  #app .mode-card__title {font-size:14px}
+  #app .mode-card__meta {font-size:13px}
+  #app .stats-grid--result {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}
+  #app .stats-grid--result .stat {padding:12px 8px}
+  #app .stats-grid--result .stat__value {font-size:22px}
+  #app .picture-option .option-btn {padding:10px 3px!important;display:flex;justify-content:center}
+  #app .progress-meta {gap:6px;align-items:center}
+  #app .exam-btn {padding:14px;gap:10px}
+  #app .mistake {padding:12px}
+  #app #mapPanel {padding:10px}
+}
+@media(max-width:360px){
+  #app .hero .mode-grid {grid-template-columns:1fr!important}
+  #app .question-nav button {font-size:13px}
+}

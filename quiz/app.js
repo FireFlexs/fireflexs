@@ -40,6 +40,7 @@
   function setScreen(html) {
     window.MathJax?.typesetClear?.([el.app]);
     el.app.innerHTML = html;
+    window.scrollTo(0, 0);
   }
 
   function renderMath(container) {
@@ -400,7 +401,7 @@
     updateNavigation();
     el.app.querySelector('.progress-bar__fill').style.width = (100 * answered / state.quiz.length) + '%';
     renderMath($('feedback'));
-    if (!state.examMode) $('nextBtn').focus();
+    if (!state.examMode) $('nextBtn').focus({preventScroll:true});
   }
 
   // ══════════════════════════════════════════
@@ -496,7 +497,7 @@
     const mistakes = state.quiz
       .filter(q => state.examMode || (q.userSelected !== undefined && q.userSelected !== q.answerIndex))
       .map(q => ({
-        number: q.number || (state.quiz.indexOf(q) + 1),
+        number: state.quiz.indexOf(q) + 1,
         question: q.question,
         image: q.image, correctImage: q.options[q.answerIndex].image, chosenImage: q.options[q.userSelected]?.image,
         correctLetter: q.options[q.answerIndex].letter || letterFromIndex(q.answerIndex),
@@ -545,7 +546,8 @@
                   </div>
                   <p>${escapeHtml(m.question)}</p>
                   ${figure(m.image, 'Схема к вопросу ' + m.number)}
-                  ${m.chosenImage ? '<p>Ваш ответ ' + m.chosenLetter + '</p>' + figure(m.chosenImage, 'Ваш ответ') : ''}
+                  ${m.chosenText && m.chosenLetter !== m.correctLetter ? '<p>Ваш ответ: ' + escapeHtml(m.chosenText) + '</p>' : ''}
+                  ${m.chosenImage && m.chosenLetter !== m.correctLetter ? '<p>Ваш ответ ' + m.chosenLetter + '</p>' + figure(m.chosenImage, 'Ваш ответ') : ''}
                   <p class="mistake__answer"><b>Правильно:</b> ${m.correctLetter}${m.correctText ? ' — ' + escapeHtml(m.correctText) : ''}</p>
                   ${figure(m.correctImage, 'Правильный ответ')}
                   ${m.explanation ? `<p>${escapeHtml(m.explanation)}</p>` : ''}
@@ -698,6 +700,8 @@
   function init() {
     el.app = $('app');
     renderHome();
+    const theme = document.querySelector('.theme-toggle');
+    if (theme) document.querySelector('.catalog-nav')?.append(theme);
   }
 
   document.addEventListener('DOMContentLoaded', init);
