@@ -100,5 +100,27 @@
         </div>
     </main>
 </div>
+<script>
+window.addEventListener('pageshow', () => {
+  for (const card of document.querySelectorAll('.quiz-card')) {
+    const subject = card.id.slice(5);
+    const total = Number(card.querySelector('.card-meta-item').textContent.match(/\d+/)[0]);
+    try {
+      const count = JSON.parse(localStorage.getItem('study.v1.' + subject))?.seen?.length || 0;
+      card.querySelector('.coverage')?.remove();
+      const label = document.createElement('div');
+      label.className = 'coverage';
+      label.style.cssText = 'font-size:.85rem;width:100%';
+      label.textContent = 'Пройдено ' + count + ' из ' + total;
+      const bar = document.createElement('progress');
+      bar.style.cssText = 'width:100%;display:block;height:9px;margin-top:6px;accent-color:#7762e6';
+      bar.max = total;
+      bar.value = count;
+      label.append(bar);
+      card.querySelector('.card-arrow').before(label);
+    } catch {}
+  }
+});
+</script>
 </body>
 </html>
