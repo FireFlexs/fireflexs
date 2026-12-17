@@ -213,7 +213,7 @@
   function renderQuestion() {
     const q = state.quiz[state.index];
     const total = state.quiz.length;
-    const progress = Math.round(((state.index) / total) * 100);
+    q.visited = true;
     const answered = state.quiz.filter(x => x.userSelected !== undefined).length;
     const correct = state.quiz.filter(x => x.userSelected !== undefined && x.userSelected === x.answerIndex).length;
 
@@ -236,7 +236,7 @@
 
         <div class="progress-wrap" aria-hidden="true">
           <div class="progress-bar">
-            <div class="progress-bar__fill" style="width:${progress}%"></div>
+            <div class="progress-bar__fill" style="width:${100 * answered / total}%"></div>
           </div>
           <div class="progress-meta">
             <span id="answeredCount">Отвечено: ${answered}</span>
@@ -259,11 +259,14 @@
 
         <div class="feedback" id="feedback" hidden></div>
 
-        <div class="actions-row">
-          <button class="ghost-btn" id="prevBtn" type="button" ${state.index === 0 ? 'hidden' : ''}>Назад</button>
-          <button class="ghost-btn" id="backHomeBtn" type="button">На главную</button>
-          <button class="primary-btn" id="nextBtn" type="button" hidden>Следующий вопрос</button>
-        </div>
+        <nav class="question-nav" aria-label="Переход между вопросами">
+          <button class="ghost-btn" id="prevBtn" type="button" ${state.index === 0 ? 'disabled' : ''}>← Назад</button>
+          <select id="questionJump" aria-label="Перейти к вопросу">
+            ${state.quiz.map((item, i) => `<option value="${i}" ${i === state.index ? 'selected' : ''}>${questionLabel(item, i)}</option>`).join('')}
+          </select>
+          <button class="primary-btn" id="nextBtn" type="button">Вперёд →</button>
+        </nav>
+        <button class="ghost-btn" id="backHomeBtn" type="button">На главную</button>
       </section>
     `);
 
@@ -274,7 +277,9 @@
       }
     };
 
-    $('endEarlyBtn').onclick = finishQuiz;
+    $('endEarlyBtn').onclick = requestFinish;
+    $('questionJump').onchange = event => goToQuestion(Number(event.target.value));
+    updateNavigation();
     $('nextBtn').onclick = nextQuestion;
     $('prevBtn').onclick = prevQuestion;
 
@@ -313,7 +318,6 @@
     });
 
     const feedback = $('feedback');
-    const nextBtn = $('nextBtn');
     feedback.hidden = false;
 
     if (chosen && chosen.isCorrect) {
@@ -324,12 +328,6 @@
     }
     if (q.explanation) feedback.insertAdjacentHTML('beforeend', `<p>${escapeHtml(q.explanation)}</p>`);
 
-    nextBtn.hidden = false;
-    if (state.index === state.quiz.length - 1) {
-      nextBtn.textContent = 'Показать результат';
-    } else {
-      nextBtn.textContent = 'Следующий вопрос';
-    }
   }
 
   function chooseAnswer(idx) {
@@ -346,6 +344,8 @@
     const { answered, correct } = computeResults();
     $('answeredCount').textContent = `Отвечено: ${answered}`;
     $('correctCount').textContent = `Верно: ${correct}`;
+    updateNavigation();
+    el.app.querySelector('.progress-bar__fill').style.width = (100 * answered / state.quiz.length) + '%';
     renderMath($('feedback'));
     $('nextBtn').focus();
   }
@@ -353,26 +353,48 @@
   // ══════════════════════════════════════════
   //  NAVIGATION
   // ══════════════════════════════════════════
-  function nextQuestion() {
-    const q = state.quiz[state.index];
-    if (q.userSelected === undefined) return;
-    state.index += 1;
+  function questionLabel(item, index) {
+    const status = item.userSelected !== undefined ? ' ✓' :
+      item.visited && index !== state.index ? ' · пропущен' : '';
+    return '№ ' + (index + 1) + status;
+  }
 
-    if (state.index >= state.quiz.length) {
-      finishQuiz();
-      return;
+  function firstSkipped() {
+    return state.quiz.findIndex((item, i) => i !== state.index && item.userSelected === undefined);
+  }
+
+  function updateNavigation() {
+    $('questionJump').options[state.index].textContent = questionLabel(state.quiz[state.index], state.index);
+    if (state.index === state.quiz.length - 1) {
+      $('nextBtn').textContent = firstSkipped() >= 0 ? 'К пропущенным' : 'Результат';
     }
+  }
 
+  function requestFinish() {
+    const { skipped } = computeResults();
+    if (!skipped || confirm('Осталось без ответа: ' + skipped + '. Завершить тест?')) finishQuiz();
+  }
+
+  function goToQuestion(index) {
+    if (!Number.isInteger(index) || index < 0 || index >= state.quiz.length) return;
+    state.index = index;
     prepareCurrentOrder();
     renderQuestion();
+    const heading = el.app.querySelector('.quiz-question');
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }
+
+  function nextQuestion() {
+    if (state.index + 1 < state.quiz.length) return goToQuestion(state.index + 1);
+    const skipped = firstSkipped();
+    if (skipped >= 0) return goToQuestion(skipped);
+    requestFinish();
   }
 
   function prevQuestion() {
-    if (state.index > 0) {
-      state.index -= 1;
-      prepareCurrentOrder();
-      renderQuestion();
-    }
+    goToQuestion(state.index - 1);
   }
 
   function prepareCurrentOrder() {
@@ -554,6 +576,7 @@
     const count = Math.min(25, pool.length);
     state.quiz = sample(pool, count).map(q => ({
       ...q,
+      visited: false,
       userSelected: undefined,
     }));
     state.index = 0;
@@ -587,6 +610,7 @@
     state.count = Math.min(state.count, pool.length);
     state.quiz = sample(pool, state.count).map(q => ({
       ...q,
+      visited: false,
       userSelected: undefined,
     }));
     state.index = 0;
