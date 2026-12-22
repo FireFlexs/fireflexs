@@ -196,7 +196,7 @@
             <span class="exam-btn__icon">🎓</span>
             <span class="exam-btn__content">
               <span class="exam-btn__title">Режим экзамена</span>
-              <span class="exam-btn__meta">25 вопросов · 60 минут · все темы</span>
+              <span class="exam-btn__meta">${manifest.examTypes ? Object.keys(manifest.examTypes).length + ' вопросов · 60 минут · по одному на тему' : '25 вопросов · 60 минут · все темы'}</span>
             </span>
           </button>
         </div>
@@ -635,14 +635,33 @@
     }
   }
 
+  function selectExamQuestions(pool) {
+    if (!manifest.examTypes) return sample(pool, 25);
+
+    const byNumber = new Map(pool.map(q => [q.number, q]));
+    const selected = Object.values(manifest.examTypes).map(ranges => {
+      const candidates = [];
+      for (const range of ranges) {
+        const [first, last] = Array.isArray(range) ? range : [range, range];
+        for (let number = first; number <= last; number++) {
+          if (byNumber.has(number)) candidates.push(byNumber.get(number));
+        }
+      }
+      if (!candidates.length) throw new Error('Нет вопросов для одного из типов экзамена');
+      return candidates[Math.floor(Math.random() * candidates.length)];
+    });
+    return shuffle(selected);
+  }
+
   async function startExam() {
     state.examMode = true;
     state.mode = 'all';
     renderLoading('Подготовка экзамена…');
 
-    let pool;
+    let pool, selected;
     try {
       pool = await loadMode('all');
+      selected = selectExamQuestions(pool);
       if (!pool.length) throw new Error();
     } catch {
       state.examMode = false;
@@ -650,8 +669,7 @@
     }
     state.pool = pool;
 
-    const count = Math.min(25, pool.length);
-    state.quiz = sample(pool, count).map(q => ({
+    state.quiz = selected.map(q => ({
       ...q,
       visited: false,
       userSelected: undefined,
@@ -706,3 +724,4 @@
 
   document.addEventListener('DOMContentLoaded', init);
 })();
+
