@@ -1,0 +1,39 @@
+.catalog-nav {
+  width: min(780px, calc(100% - 32px));
+  margin: 20px auto 0;
+}
+.catalog-link { color: var(--text-secondary); text-underline-offset: .2em; }
+.hero .stats-grid { display: none; }
+.hero .mode-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+.quiz-top > div, .option-btn__text { min-width: 0; }
+#app .quiz-question { font-size: clamp(1.05rem, 2vw, 1.25rem); line-height: 1.55; }
+#app .option-btn { align-items: center; font-size: 1rem; }
+#app mjx-container[jax="SVG"] {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: middle;
+  line-height: 1;
+  padding: .22em .06em;
+  overflow-x: auto;
+}
+#app mjx-container[jax="SVG"] > svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+#app mjx-container:has([data-mml-node="mtable"]) {
+  margin-block: .25em;
+}
+#app .quiz-question:has([data-mml-node="mtable"]) {
+  text-wrap: pretty;
+}
+@media (max-width: 480px) {
+  #app .card { padding: 14px !important; }
+  #app .option-btn { gap: 9px; padding: 10px !important; }
+  #app .option-btn__letter { width: 27px; height: 27px; }
+}
+/* Keep the screen-reader copy from expanding the formula's scroll area. */
+#app mjx-assistive-mml {
+  width: 1px !important;
+  height: 1px !important;
+}
