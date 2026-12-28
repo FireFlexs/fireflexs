@@ -1,0 +1,21 @@
+{
+  "name": "FireFlexs — подготовка к сессии",
+  "short_name": "FireFlexs",
+  "lang": "ru",
+  "description": "Тесты по предметам первого и второго курса, повторение и работа над ошибками.",
+  "id": "./",
+  "scope": "./",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "theme_color": "#344aff",
+  "background_color": "#f5f6fa",
+  "icons": [
+    {"src":"icons/icon-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"icons/icon-512.png","sizes":"512x512","type":"image/png"},
+    {"src":"icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ],
+  "shortcuts": [
+    {"name":"Предметы","url":"./course-2.html"},
+    {"name":"Работа над ошибками","url":"./errors.html"}
+  ]
+}

@@ -1,23 +1,27 @@
-<!doctype html>
-<html lang="ru">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Религиоведение — тесты</title>
-  <meta name="description" content="Тесты по религиоведению — подготовка к экзаменам">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="../design-system.css">
-  <script src="../theme.js" defer></script>
-  <script src="data/manifest.js" defer></script>
-  <script src="js/app.js" defer></script>
-</head>
-<body>
-  <main id="app" aria-live="polite"></main>
-  <noscript>
-    <div style="max-width:720px;margin:40px auto;padding:24px;font-family:system-ui,sans-serif;color:#94a3b8;">
-      Для работы теста нужен JavaScript.
-    </div>
-  </noscript>
-</body>
-</html>
+<!DOCTYPE html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Религиоведение · FireFlexs</title>
+<meta name="theme-color" content="#344aff"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="FireFlexs"><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../icons/apple.png"><link rel="icon" href="../icons/icon-192.png"><script defer src="../pwa.js"></script>
+<link rel="stylesheet" href="../quiz/style.css"><link rel="stylesheet" href="../flex.css?v=32">
+<script src="../catalog.js"></script><script src="../flex.js?v=32"></script><script>
+    window.MathJax = {
+      startup: {
+        typeset: false,
+        ready() {
+          MathJax.startup.defaultReady();
+          // Break long polynomials at term boundaries without changing the question bank.
+          MathJax.startup.document.inputJax[0].preFilters.add(({ math }) => {
+            const tex = math.math;
+            if (!/^[xyABCDEF0-9_^{}=+ -]+$/.test(tex)) return;
+            const terms = tex.split(/(?=[+-])/);
+            if (terms.length < 5) return;
+            const mid = Math.ceil(terms.length / 2);
+            math.math = '\\begin{aligned}&' + terms.slice(0, mid).join('') +
+              '\\\\ &{}' + terms.slice(mid).join('') + '\\end{aligned}';
+          });
+        }
+      },
+      tex: { inlineMath: [['$', '$']] },
+      svg: { fontCache: 'local' },
+      options: { enableMenu: false }
+    };
+  </script><script defer src="../linear-algebra/mathjax/tex-svg.js"></script><script defer src="data/manifest.js"></script><script defer src="../quiz/banks.js"></script><script defer src="../quiz/study.js"></script><script defer src="../quiz/app.js?v=32"></script>
+<body><main><nav class="catalog-nav"><a href="../course-1.html">‹ Предметы 1 курса</a></nav><div id="app"></div></main></body></html>
